@@ -2,7 +2,7 @@ import {z} from "zod";
 
 
 
-const registerSchema = z.object({
+export const registerSchema = z.object({
     name:z.string().trim().min(1).max(25),
     email:z.email().trim().min(1).max(100),
     password:z.string().trim().min(8).max(155),
