@@ -5,7 +5,7 @@ import { RefreshPayload, refreshTokenSchema } from "../../schemas/auth.schemas.j
 export const verifyRefreshToken = (refresh_token: string) : RefreshPayload =>  {
 
 
-    if (!refresh_token) throw new AuthError("Token bulunamadi...", 404, 'TOKEN_NOT_FOUND');
+    if (!refresh_token) throw new AuthError("Token geçersizdir...", 401, 'TOKEN_NOT_FOUND');
 
     const decoded = jwt.verify(refresh_token, process.env.REFRESH_SECRET!);
 
