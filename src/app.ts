@@ -5,6 +5,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 
 import authRouter from "./routes/auth.routes.js"
+import { globalError } from "./middlewares/globalError.js";
 
 dotenv.config();
 
@@ -17,6 +18,8 @@ app.use(cookieParser())
 
 app.use('/auth',authRouter)
 
+
+app.use(globalError)
 
 app.listen(process.env.PORT || 3000 , () => console.log("Server çalışıyor..."));
 
