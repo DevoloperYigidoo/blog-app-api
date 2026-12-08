@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express"
 import { AppError } from "../errors/AppError.js"
 import pg from "pg"
+import jwt from "jsonwebtoken"
 
 export const globalError = (err: unknown, req: Request, res: Response, next: NextFunction) => {
 
@@ -14,6 +15,25 @@ export const globalError = (err: unknown, req: Request, res: Response, next: Nex
             })
         }
     }
+
+
+    if(err instanceof jwt.TokenExpiredError){
+        return res.status(401).json({
+            success:false,
+            message:"Token süresi dolmuştur...",
+            code:'TOKEN_EXPIRED'
+        })
+    }
+
+     if(err instanceof jwt.JsonWebTokenError){
+        return res.status(401).json({
+            success:false,
+            message:"Token geçersizdir",
+            code:'INVALID_TOKEN'
+        })
+    }
+
+
 
 
     if (err instanceof AppError) {
