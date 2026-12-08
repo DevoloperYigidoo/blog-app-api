@@ -1,5 +1,6 @@
 import { Request,Response,NextFunction } from "express"
 import { loginService, registerService } from "../services/auth.services.js";
+import { cookieOptions } from "../utils/auth/cookieOptions.js";
 
 const register = async(req:Request,res:Response,next:NextFunction) : Promise<void> => {
 
@@ -23,12 +24,15 @@ const login = async(req:Request,res:Response,next:NextFunction) : Promise<void> 
 
     try {
 
-        const tokens = await loginService(req.body);
+        const {accessToken,refreshToken} = await loginService(req.body);
+        res.cookie('refresh_token' , refreshToken , cookieOptions)
         res.status(200).json({
             success:true,
             message:"Başarıyla giriş yapılmıştır...",
-            tokens
+            accessToken
         })
+
+        
         
     } catch (error) {
         next(error);
