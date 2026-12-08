@@ -10,8 +10,18 @@ const getPostsService = async() : Promise<Post[]> => {
 
 } 
 
+const getPostsMeService = async(userId:number) : Promise<Post[]> => {
+
+    const postData = await pool.query<Post>('select * from posts where user_id = $1', [userId]); 
+
+    return postData.rows;
+
+
+} 
+
 
 
 export {
-    getPostsService
+    getPostsService,
+    getPostsMeService
 }
