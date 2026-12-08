@@ -1,92 +1,94 @@
-import { Request,Response,NextFunction } from "express"
-import { getPostsMeService, getPostsService , getPostByIdService , addPostService , deletePostService} from "../services/post.services.js";
-const getPosts = async(req:Request,res:Response,next:NextFunction) :Promise<void> => {
+import { Request, Response, NextFunction } from "express"
+import { getPostsMeService, getPostsService, getPostByIdService, addPostService, deletePostService } from "../services/post.services.js";
+const getPosts = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
 
 
-    try {   
+    try {
         const posts = await getPostsService();
         res.status(200).json({
-            success:true,
+            success: true,
             posts,
         })
-        
+
     } catch (error) {
         next(error);
     }
 
 }
 
-const getPostsMe = async(req:Request,res:Response,next:NextFunction) :Promise<void> => {
+const getPostsMe = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
 
 
-    try {   
+    try {
 
-        const {userId} = req.user;
+        const { userId } = req.user;
 
         const myPosts = await getPostsMeService(userId);
         res.status(200).json({
-            success:true,
+            success: true,
             myPosts,
         })
-        
+
     } catch (error) {
         next(error);
     }
 
 }
 
-const getPostById= async(req:Request,res:Response,next:NextFunction) :Promise<void> => {
+const getPostById = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
 
 
-    try {   
+    try {
 
-        const {id} = req.validatedParam
-        
+        const { id } = req.validatedParam
+
 
         const post = await getPostByIdService(id);
         res.status(200).json({
-            success:true,
+            success: true,
             post,
         })
-        
+
     } catch (error) {
         next(error);
     }
 
 }
 
-const addPost= async(req:Request,res:Response,next:NextFunction) :Promise<void> => {
+const addPost = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
 
 
-    try {   
+    try {
 
-        const {userId} = req.user
-        const newPost = await addPostService(req.body,userId);
+        const { userId } = req.user
+        const newPost = await addPostService(req.body, userId);
         res.status(201).json({
-            success:true,
-            message:"Post başarıyla eklenmiştir...",
+            success: true,
+            message: "Post başarıyla eklenmiştir...",
             newPost
         })
-        
+
     } catch (error) {
         next(error);
     }
 
 }
 
-const deletePost= async(req:Request,res:Response,next:NextFunction) :Promise<void> => {
+const deletePost = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
 
 
-    try {   
-        
-        const {userId , role} = req.user
+    try {
+
+        const { userId, role } = req.user
+        console.log(role,userId)
         const post = req.validatedParam
-        await deletePostService(userId,role,post.id);
+
+        await deletePostService(userId, role, post.id);
         res.status(200).json({
-            success:true,
-            message:"Post başarıyla silinmiştir...",
+            success: true,
+            message: "Post başarıyla silinmiştir...",
         })
-        
+
     } catch (error) {
         next(error);
     }

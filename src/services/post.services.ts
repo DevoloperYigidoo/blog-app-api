@@ -46,7 +46,7 @@ const addPostService = async ({ title, description }: PostPayload, userId: numbe
 
 }
 
-const deletePostService = async (userId: number, role: Role, postId: number): Promise<void> => {
+const deletePostService = async(userId: number, role: Role, postId: number): Promise<void> => {
 
 
     const findPost = await pool.query<Pick<Post, 'user_id'>>('select user_id from posts where id = $1', [postId])
@@ -54,7 +54,7 @@ const deletePostService = async (userId: number, role: Role, postId: number): Pr
     const post = findPost.rows[0];
     if (!post) throw new PostError("Post bulunamadi...", 404, 'POST_NOT_FOUND');
 
-    ownerControl(userId, role, post.user_id)
+    ownerControl(userId, role, post.user_id);
 
     await pool.query('delete from posts where id = $1', [postId]);
 
