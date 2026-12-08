@@ -1,5 +1,5 @@
 import { Request,Response,NextFunction } from "express"
-import { registerService } from "../services/auth.services.js";
+import { loginService, registerService } from "../services/auth.services.js";
 
 const register = async(req:Request,res:Response,next:NextFunction) : Promise<void> => {
 
@@ -18,6 +18,25 @@ const register = async(req:Request,res:Response,next:NextFunction) : Promise<voi
 
 }
 
+
+const login = async(req:Request,res:Response,next:NextFunction) : Promise<void> => {
+
+    try {
+
+        const tokens = await loginService(req.body);
+        res.status(200).json({
+            success:true,
+            message:"Başarıyla giriş yapılmıştır...",
+            tokens
+        })
+        
+    } catch (error) {
+        next(error);
+    }
+
+}
+
 export {
-    register
+    register,
+    login
 }
