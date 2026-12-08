@@ -10,7 +10,7 @@ export const verifyRefreshToken = (refresh_token: string) : RefreshPayload =>  {
     const decoded = jwt.verify(refresh_token, process.env.REFRESH_SECRET!);
 
     const result = refreshTokenSchema.safeParse(decoded);
-    if (!result.success) throw new Error("sadas");
+    if (!result.success) throw new AuthError("Geçersiz token..." , 401 , 'INVALID_TOKEN');
 
     return result.data
 

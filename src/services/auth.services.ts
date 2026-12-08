@@ -113,16 +113,11 @@ const refreshService = async(refresh_token:string) : Promise<Tokens> => {
 
 }
 
-const logoutService = async(refresh_token:string) => {
+const logoutService = async(refresh_token:string) : Promise<void> => {
 
-    const {userId} = verifyRefreshToken(refresh_token);
+    if(!refresh_token) return;
 
-    const refreshDb = await pool.query<Pick<RefreshDb , 'id'>>('update refresh_token set revoked_at = now() where user_id = $1 and hash_token = $2 and revoked_at is null returning id', [userId,hashRefreshToken(refresh_token)]);
-    
-    if(!refreshDb.rows[0]) throw new AuthError("Token geçersizdir..." , 401 , 'INVALID_TOKEN');
-
-
-
+    await pool.query<Pick<RefreshDb , 'id'>>('update refresh_token set revoked_at = now() where hash_token = $1 and revoked_at is null returning id', [hashRefreshToken(refresh_token)]);
     
 }
 
