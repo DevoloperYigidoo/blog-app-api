@@ -2,7 +2,7 @@ import pool from "../config/db.js"
 import { PostError } from "../errors/PostError.js";
 import { PostPayload } from "../schemas/post.schemas.js";
 import { Role } from "../types/auth.types.js";
-import { AddPostPayload, Post } from "../types/post.types.js";
+import { AddPostPayload, Post, UpdatePostPayload } from "../types/post.types.js";
 import { ownerControl } from "../utils/auth/ownerControl.js";
 
 const getPostsService = async (): Promise<Post[]> => {
@@ -46,6 +46,28 @@ const addPostService = async ({ title, description }: PostPayload, userId: numbe
 
 }
 
+const updatePostService = async({title,description} : PostPayload,userId: number, role: Role, postId: number): Promise<UpdatePostPayload> => {
+
+
+    const findPost = await pool.query<Pick<Post, 'user_id'>>('select user_id from posts where id = $1', [postId])
+
+    const post = findPost.rows[0];
+    if (!post) throw new PostError("Post bulunamadi...", 404, 'POST_NOT_FOUND');
+
+
+
+    ownerControl(userId, role, post.user_id);
+
+    const updatedPost = await pool.query<UpdatePostPayload>('update posts set title = $1 , description = COALESCE($2, description) , updated_at = now() where id = $3 returning title,description,updated_at ' , [title,description,postId]);
+
+    if(!updatedPost.rows[0]) throw new PostError("Post güncellenemedi..." , 404 , 'POST_DID_NOT_UPDATE');
+
+    return updatedPost.rows[0];
+
+}
+
+
+
 const deletePostService = async(userId: number, role: Role, postId: number): Promise<void> => {
 
 
@@ -70,5 +92,6 @@ export {
     getPostsMeService,
     getPostByIdService,
     addPostService,
+    updatePostService,
     deletePostService
 }

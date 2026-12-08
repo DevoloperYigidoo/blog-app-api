@@ -13,3 +13,9 @@ export interface AddPostPayload {
     description:string;
     created_at:Date;
 }
+
+export interface UpdatePostPayload {
+    title:string;
+    description:string;
+    updated_at:Date;
+}
