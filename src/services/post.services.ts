@@ -1,4 +1,5 @@
 import pool from "../config/db.js"
+import { PostError } from "../errors/PostError.js";
 import { Post } from "../types/post.types.js";
 
 const getPostsService = async() : Promise<Post[]> => {
@@ -18,10 +19,23 @@ const getPostsMeService = async(userId:number) : Promise<Post[]> => {
 
 
 } 
+const getPostByIdService = async(id:number) : Promise<Post> => {
+
+    const postData = await pool.query<Post>('select * from posts where id = $1', [id]);
+    
+    if(!postData.rows[0]) throw new PostError("Post bulunamadi..." , 404 , 'POST_NOT_FOUND');
+
+    return postData.rows[0];
+
+
+} 
+
+
 
 
 
 export {
     getPostsService,
-    getPostsMeService
+    getPostsMeService,
+    getPostByIdService
 }

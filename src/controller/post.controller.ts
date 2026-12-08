@@ -1,5 +1,5 @@
 import { Request,Response,NextFunction } from "express"
-import { getPostsMeService, getPostsService } from "../services/post.services.js";
+import { getPostsMeService, getPostsService , getPostByIdService} from "../services/post.services.js";
 const getPosts = async(req:Request,res:Response,next:NextFunction) :Promise<void> => {
 
 
@@ -21,12 +21,32 @@ const getPostsMe = async(req:Request,res:Response,next:NextFunction) :Promise<vo
 
     try {   
 
-        const {userId} = req.user
+        const {userId} = req.user;
 
-        const posts = await getPostsMeService(userId);
+        const myPosts = await getPostsMeService(userId);
         res.status(200).json({
             success:true,
-            posts,
+            myPosts,
+        })
+        
+    } catch (error) {
+        next(error);
+    }
+
+}
+
+const getPostById= async(req:Request,res:Response,next:NextFunction) :Promise<void> => {
+
+
+    try {   
+
+        const {id} = req.validatedParam
+        
+
+        const post = await getPostByIdService(id);
+        res.status(200).json({
+            success:true,
+            post,
         })
         
     } catch (error) {
@@ -37,5 +57,6 @@ const getPostsMe = async(req:Request,res:Response,next:NextFunction) :Promise<vo
 
 export {
     getPosts,
-    getPostsMe
+    getPostsMe,
+    getPostById
 }
