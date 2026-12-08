@@ -5,6 +5,7 @@ import cors from "cors";
 import cookieParser from "cookie-parser";
 
 import authRouter from "./routes/auth.routes.js"
+import postRouter from "./routes/post.routes.js"
 import { globalError } from "./middlewares/globalError.js";
 
 dotenv.config();
@@ -16,7 +17,8 @@ app.use(express.json({limit:'20kb'}));
 app.use(express.urlencoded({extended:false}));
 app.use(cookieParser())
 
-app.use('/auth',authRouter)
+app.use('/auth',authRouter);
+app.use('/posts',postRouter);
 
 
 app.use(globalError)
