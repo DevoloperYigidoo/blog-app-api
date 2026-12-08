@@ -1,5 +1,5 @@
 import { Request,Response,NextFunction } from "express"
-import { loginService, refreshService, registerService } from "../services/auth.services.js";
+import { loginService, logoutService, refreshService, registerService } from "../services/auth.services.js";
 import { cookieOptions } from "../utils/auth/cookieOptions.js";
 import { AuthError } from "../errors/AuthError.js";
 
@@ -67,8 +67,28 @@ const refresh = async(req:Request,res:Response,next:NextFunction): Promise<void>
 
 }
 
+const logout = async(req:Request,res:Response,next:NextFunction) : Promise<void> => {
+
+
+    try {
+
+        const {refresh_token} = req.cookies;
+        await logoutService(refresh_token);
+        res.clearCookie('refresh_token' ,{path:'/' , sameSite:'lax' , secure:false , httpOnly:true});
+        res.status(200).json({
+            success:true,
+            message:"Başarıyla çıkış yapılmıştır...",
+        })
+        
+    } catch (error) {
+        next(error);
+    }
+
+}
+
 export {
     register,
     login,
-    refresh
+    refresh,
+    logout
 }
