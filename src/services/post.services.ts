@@ -1,6 +1,7 @@
 import pool from "../config/db.js"
 import { PostError } from "../errors/PostError.js";
-import { Post } from "../types/post.types.js";
+import { PostPayload } from "../schemas/post.schemas.js";
+import { AddPostPayload, Post } from "../types/post.types.js";
 
 const getPostsService = async() : Promise<Post[]> => {
 
@@ -30,6 +31,19 @@ const getPostByIdService = async(id:number) : Promise<Post> => {
 
 } 
 
+const addPostService = async({title,description} : PostPayload , userId:number) : Promise<AddPostPayload> => {
+
+    const newPost = await pool.query<AddPostPayload>('insert into posts(user_id , title , description) values($1,$2,$3) returning title , description , created_at' , [userId,title,description]);
+
+    if(!newPost.rows[0]) throw new PostError("Post eklenemedi..." , 404 , 'POST_DID_NOT_ADD');
+
+    return newPost.rows[0]
+
+
+
+
+} 
+
 
 
 
@@ -37,5 +51,6 @@ const getPostByIdService = async(id:number) : Promise<Post> => {
 export {
     getPostsService,
     getPostsMeService,
-    getPostByIdService
+    getPostByIdService,
+    addPostService
 }

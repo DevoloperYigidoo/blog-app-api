@@ -1,5 +1,5 @@
 import { Request,Response,NextFunction } from "express"
-import { getPostsMeService, getPostsService , getPostByIdService} from "../services/post.services.js";
+import { getPostsMeService, getPostsService , getPostByIdService , addPostService} from "../services/post.services.js";
 const getPosts = async(req:Request,res:Response,next:NextFunction) :Promise<void> => {
 
 
@@ -55,8 +55,30 @@ const getPostById= async(req:Request,res:Response,next:NextFunction) :Promise<vo
 
 }
 
+const addPost= async(req:Request,res:Response,next:NextFunction) :Promise<void> => {
+
+
+    try {   
+
+        
+        
+        const {userId} = req.user
+        const newPost = await addPostService(req.body,userId);
+        res.status(200).json({
+            success:true,
+            message:"Post başarıyla eklenmiştir...",
+            newPost
+        })
+        
+    } catch (error) {
+        next(error);
+    }
+
+}
+
 export {
     getPosts,
     getPostsMe,
-    getPostById
+    getPostById,
+    addPost
 }

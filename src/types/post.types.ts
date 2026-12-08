@@ -7,3 +7,9 @@ export interface Post {
     updated_at:Date | null;
 
 }
+
+export interface AddPostPayload {
+    title:string;
+    description:string;
+    created_at:Date;
+}
