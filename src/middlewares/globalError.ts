@@ -1,8 +1,19 @@
 import { Request,Response,NextFunction } from "express"
 import { AppError } from "../errors/AppError.js"
-
+import pg from "pg";
 export const globalError = (err:unknown,req:Request,res:Response,next:NextFunction) => {
 
+
+    console.log(err);
+    if(err instanceof pg.DatabaseError) {
+        if(err.code === '23505' && err.constraint === 'users_email_key'){
+            res.status(409).json({
+                success:false,
+                message:"Bu email kullanılıyor farklı bir email ile kayıt olunuz lütfen...",
+                code:'INVALID_EMAIL'
+            })
+        }
+    }
 
 
     if(err instanceof AppError) {
