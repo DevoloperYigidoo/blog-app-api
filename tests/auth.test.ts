@@ -19,6 +19,13 @@ afterAll(async () => {
 
 })
 
+const authenticatedUser = async (registerData: any, loginData: any) => {
+
+    await request(app).post('/auth/register').send(registerData);
+    return await request(app).post('/auth/login').send(loginData);
+
+}
+
 const registerData = { name: "efe", email: "efe@gmail.com", password: "efe12345" };
 const loginData = { ...registerData, name: null };
 
@@ -31,25 +38,86 @@ describe('POST /auth/register', () => {
         expect(result.body.newUser).toHaveProperty('email');
     })
 
+    it("kayıtlı olan email ile kayıt olunmaya çalışılırsa 409 döner ", async () => {
+
+        await request(app).post('/auth/register').send(registerData);
+        const result = await request(app).post('/auth/register').send(registerData);
+        expect(result.statusCode).toBe(409);
+
+    })
+
 
     describe('Zod hataları', () => {
 
         it.each([
-            { data: {...registerData , name:null}, expected: false , cause:"name alanı gönderilmezse" },
-            { data: {...registerData , name:1}, expected: false , cause:"name alanı number gönderilirse" },
-            { data: {...registerData , email:null}, expected: false , cause:"email alanı gönderilmezse" },
-            { data: {...registerData , email:1}, expected: false , cause:"email alanı number gönderilirse" },
-            { data: {...registerData , email:"yanlis-email.com"}, expected: false , cause:"email alanı yanlış formatta gönderilirse"},
-            { data: {...registerData , password:"a".repeat(7)}, expected: false , cause:"password 8 karakterden az gönderilirse"},
-            { data: {...registerData , password:123455678999}, expected: false , cause:"password alanı number gönderilirse" },
-            { data: {...registerData ,password:null}, expected: false , cause:"password alanı gönderilmezse"},
-        ])('  $cause -> $expected', async({ data, expected }) => {
+            { data: { ...registerData, name: null }, expected: false, cause: "name alanı gönderilmezse" },
+            { data: { ...registerData, name: 1 }, expected: false, cause: "name alanı number gönderilirse" },
+            { data: { ...registerData, email: null }, expected: false, cause: "email alanı gönderilmezse" },
+            { data: { ...registerData, email: 1 }, expected: false, cause: "email alanı number gönderilirse" },
+            { data: { ...registerData, email: "yanlis-email.com" }, expected: false, cause: "email alanı yanlış formatta gönderilirse" },
+            { data: { ...registerData, password: "a".repeat(7) }, expected: false, cause: "password 8 karakterden az gönderilirse" },
+            { data: { ...registerData, password: 123455678999 }, expected: false, cause: "password alanı number gönderilirse" },
+            { data: { ...registerData, password: null }, expected: false, cause: "password alanı gönderilmezse" },
+        ])('  $cause -> $expected ve 400 döner', async ({ data, expected }) => {
             const result = await request(app).post('/auth/register').send(data);
             expect(result.body.success).toBe(expected);
+            expect(result.statusCode).toBe(400);
         })
 
     })
 
+
+})
+
+
+describe('POST /auth/login', () => {
+
+    it("Login başarılı olunca cookie'ye refreshToken kaydedilir , istemciye accessToken gönderilir ve 200 döner", async () => {
+
+
+        const result = await authenticatedUser(registerData, loginData);
+
+
+        expect(result.statusCode).toBe(200);
+        expect(result.body).toHaveProperty('accessToken');
+        expect(result.headers["set-cookie"]).toBeDefined();
+
+    })
+
+    it("Şifre db'deki şifre ile uyuşmazsa 401 döner", async () => {
+
+        const result = await authenticatedUser(registerData, { ...loginData, email: "yanlis-email@gmail.com" });
+
+        expect(result.statusCode).toBe(401);
+
+
+    })
+
+    it("Email db'deki email ile uyuşmazsa 401 döner", async () => {
+
+        const result = await authenticatedUser(registerData, { ...loginData, password: "yanlis-sifre" });
+
+        expect(result.statusCode).toBe(401);
+
+    })
+
+    describe('Zod hataları', () => {
+
+        it.each([
+            { data: { ...registerData, email: null }, expected: false, cause: "email alanı gönderilmezse" },
+            { data: { ...registerData, email: 1 }, expected: false, cause: "email alanı number gönderilirse" },
+            { data: { ...registerData, email: "yanlis-email.com" }, expected: false, cause: "email alanı yanlış formatta gönderilirse" },
+            { data: { ...registerData, password: "a".repeat(7) }, expected: false, cause: "password 8 karakterden az gönderilirse" },
+            { data: { ...registerData, password: 123455678999 }, expected: false, cause: "password alanı number gönderilirse" },
+            { data: { ...registerData, password: null }, expected: false, cause: "password alanı gönderilmezse" },
+        ])('  $cause -> $expected ve 400 döner', async ({ data, expected }) => {
+            const result = await request(app).post('/auth/login').send(data);
+            expect(result.body.success).toBe(expected);
+            expect(result.statusCode).toBe(400);
+        })
+
+
+    })
 
 })
 
