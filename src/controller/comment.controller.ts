@@ -1,5 +1,5 @@
 import { Request,Response,NextFunction } from "express"
-import { getCommentsService } from "../services/comment.services.js";
+import { addCommentService, getCommentsService } from "../services/comment.services.js";
 
 const getComments = async(req:Request,res:Response,next:NextFunction) : Promise<void> => {
 
@@ -20,6 +20,27 @@ const getComments = async(req:Request,res:Response,next:NextFunction) : Promise<
 
 }
 
+
+const addComment = async(req:Request,res:Response,next:NextFunction) : Promise<void> => {
+
+
+    try {
+        const {userId} = req.user;
+        const param = req.validatedParam
+
+        await addCommentService(userId,param.id , req.body);
+        res.status(200).json({
+            success:true,
+            message:"Yorum başarıyla eklenmiştir...",
+        });
+        
+    } catch (error) {
+        next(error)
+    }
+
+}
+
 export {
-    getComments
+    getComments,
+    addComment
 }
