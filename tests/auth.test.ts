@@ -122,4 +122,49 @@ describe('POST /auth/login', () => {
 })
 
 
+describe('POST /auth/refresh', () => {
+
+    it("Refersh işlemi başarılı ise istemciye yeni accessToken ,  200 döner ve  cookiedeki refreshTokenda yenilenir", async () => {
+
+        await request(app).post('/auth/register').send(registerData);
+        const agent = request.agent(app);
+        const login = await agent.post('/auth/login').send(loginData);
+
+        const result = await agent.post('/auth/refresh');
+        expect(result.statusCode).toBe(200);
+        expect(result.body).toHaveProperty('accessToken');
+        expect(result.headers["set-cookie"]).toBeDefined();
+        expect(result.headers["set-cookie"]).not.toEqual(login.headers["set-cookie"]);
+    })
+
+    it("refreshToken gönderilmezse 401 döner ve cookide olan refreshToken silinir", async () => {
+
+        const result = await request(app).post('/auth/refresh');
+        expect(result.statusCode).toBe(401);
+        expect(result.headers["set-cookie"][0]).toContain('1970 00:00:00');
+
+
+    })
+
+    it("kullanılmış bi refresh  token gönderilirse 403 döner ve cookide'ki token silinir (Reuse detection)", async () => {
+
+        await request(app).post('/auth/register').send(registerData);
+        const agent = request.agent(app);
+        const login = await agent.post('/auth/login').send(loginData);
+
+        const refresh = await agent.post('/auth/refresh');
+
+        const refresh2 = await request(app).post('/auth/refresh').set("Cookie", login.headers["set-cookie"]);
+
+        expect(refresh2.statusCode).toBe(403);
+        expect(refresh2.headers["set-cookie"][0]).not.toEqual(refresh.headers["set-cookie"][0]);
+        expect(refresh2.headers["set-cookie"][0]).toContain('1970 00:00:00');
+
+    })
+
+
+})
+
+
+
 
