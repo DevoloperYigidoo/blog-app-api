@@ -166,5 +166,25 @@ describe('POST /auth/refresh', () => {
 })
 
 
+describe('POST /auth/logout', () => { 
+    it("Logout başarılı olursa 200 döner ve cookideki refreshToken silinir" , async() => {
+
+        await request(app).post('/auth/register').send(registerData);
+
+
+        const login = await request(app).post('/auth/login').send(loginData);
+
+        const result = await request(app).post('/auth/logout').set("Cookie" , login.headers["set-cookie"][0]);
+        
+        console.log(result.headers["set-cookie"][0]);
+
+        expect(result.statusCode).toBe(200);
+        expect(result.headers["set-cookies"]).not.toEqual(login.headers["set-cookie"]);
+
+    })
+
+    
+ })
+
 
 
