@@ -7,7 +7,7 @@ import { ownerControl } from "../utils/auth/ownerControl.js";
 
 const getPostsService = async (): Promise<Post[]> => {
 
-    const postData = await pool.query<Post>('select * from posts');
+    const postData = await pool.query<Post>('select u.name , p.title , p.description , p.created_at , p.updated_at  from posts p join users u on u.id = p.user_id');
 
     return postData.rows;
 
@@ -24,7 +24,7 @@ const getPostsMeService = async (userId: number): Promise<Post[]> => {
 }
 const getPostByIdService = async (id: number): Promise<Post> => {
 
-    const postData = await pool.query<Post>('select * from posts where id = $1', [id]);
+    const postData = await pool.query<Post>('select u.name , p.title , p.description , p.created_at,p.updated_at from posts p join users u on u.id = p.user_id where p.id = $1', [id]);
 
     if (!postData.rows[0]) throw new PostError("Post bulunamadi...", 404, 'POST_NOT_FOUND');
 
