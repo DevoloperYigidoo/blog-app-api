@@ -1,8 +1,7 @@
 import { Request,Response,NextFunction } from "express"
-import { addCommentService, getCommentsService } from "../services/comment.services.js";
+import { addCommentService, getCommentsService , updateCommentService,deleteCommentService } from "../services/comment.services.js";
 
 const getComments = async(req:Request,res:Response,next:NextFunction) : Promise<void> => {
-
 
     try {
 
@@ -29,7 +28,7 @@ const addComment = async(req:Request,res:Response,next:NextFunction) : Promise<v
         const param = req.validatedParam
 
         await addCommentService(userId,param.id , req.body);
-        res.status(200).json({
+        res.status(201).json({
             success:true,
             message:"Yorum başarıyla eklenmiştir...",
         });
@@ -40,7 +39,51 @@ const addComment = async(req:Request,res:Response,next:NextFunction) : Promise<v
 
 }
 
+const updateComment = async(req:Request,res:Response,next:NextFunction) : Promise<void> => {
+
+
+    try {
+        const {userId,role} = req.user;
+        const param = req.validatedParam
+
+
+        const updatatedComment = await updateCommentService(userId,role,param.id,param.comment_id,req.body);
+        res.status(200).json({
+            success:true,
+            message:"Yorum başarıyla güncellenmiştir...",
+            updatatedComment
+        });
+        
+    } catch (error) {
+        next(error)
+    }
+
+}
+
+
+const deleteComment = async(req:Request,res:Response,next:NextFunction) : Promise<void> => {
+
+
+    try {
+        const {userId,role} = req.user;
+        const param = req.validatedParam
+
+
+        await deleteCommentService(userId,role,param.id,param.comment_id);
+        res.status(200).json({
+            success:true,
+            message:"Yorum başarıyla silinmiştir...",
+        });
+        
+    } catch (error) {
+        next(error)
+    }
+
+}
+
 export {
     getComments,
-    addComment
+    addComment,
+    updateComment,
+    deleteComment,
 }
